@@ -1350,9 +1350,9 @@ a.mod_kanbanlearning_attachment_item {
 
 .mod_kanbanlearning_approval_seal {
     display: inline-block;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     line-height: 1;
-    transform: translateY(-2px);
+    transform: translateY(-1px);
     cursor: help;
 }
 
