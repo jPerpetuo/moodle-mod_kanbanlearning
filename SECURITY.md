@@ -2,17 +2,15 @@
 
 ## Supported releases
 
-For this renamed variant, check the [development status](README.md#development-status-and-declared-compatibility). This policy does not imply an available release or an active private reporting channel.
+See the [development status](README.md#development-status-and-declared-compatibility) for the current plugin release and its validation status.
 
 Security fixes are evaluated for the current supported plugin release and its declared Moodle compatibility range in [version.php](version.php). The repository does not guarantee fixes for obsolete releases.
 
 ## Reporting a vulnerability
 
-Do not report suspected vulnerabilities in a public issue. Do not include credentials, session keys, personal data, or exploit details in public channels.
+Use the [private vulnerability reporting form](https://github.com/jPerpetuo/moodle-mod_kanbanlearning/security/advisories/new). You can also open the repository's **Security and quality** tab, select **Advisories**, and choose **Report a vulnerability**.
 
-When this repository is public and GitHub private vulnerability reporting is enabled, use the repository's private vulnerability-reporting channel. GitHub provides repository security advisories and private vulnerability reporting for public repositories.
-
-Until that channel is available, contact a repository maintainer through a private contact method they provide. Include the affected plugin and Moodle versions, a minimal reproduction, impact, and any proposed mitigation.
+Include the affected plugin and Moodle versions, the impact, and steps to reproduce the issue using test data. If you know a workaround, include it in the report. Use the private form for vulnerability details and omit credentials, session keys, and personal data.
 
 ## Disclosure
 
