@@ -8,9 +8,9 @@ It is designed for installation alongside `mod_kanban`, using a separate plugin 
 
 ## Development status and declared compatibility
 
-The `mod_kanbanlearning` identity has passed the complete manual homologation checklist in a Moodle 5.3 test environment. The current source revision still needs its complete [Moodle Plugin CI matrix](.github/workflows/moodle-ci.yml) run before the declared compatibility range is confirmed for this revision. The plugin remains beta; passing one Moodle version does not certify the full declared range or make it ready for production.
+The `mod_kanbanlearning` identity has passed the complete manual homologation checklist in a Moodle 5.3 test environment. The current source revision also passed the complete [Moodle Plugin CI matrix](https://github.com/jPerpetuo/moodle-mod_kanbanlearning/actions/runs/48809180084): 20/20 jobs, including Moodle 5.3 with MariaDB and PostgreSQL. The plugin remains beta by release plan; these checks validate the declared Moodle 4.1–5.3 compatibility range for this beta, but do not certify production readiness.
 
-[version.php](version.php) declares release `0.4.1-beta` and Moodle 4.1 through 5.3. The Moodle 5.3 manual checklist passed; the explicit `MOODLE_503_STABLE` jobs and the rest of the CI matrix remain to be run for this source revision. These declarations describe the intended supported range of this beta; they are not evidence of a published release or production certification.
+[version.php](version.php) declares release `0.4.1-beta` and Moodle 4.1 through 5.3. Manual homologation passed on Moodle 5.3, and the full CI matrix passed on this source revision, including both `MOODLE_503_STABLE` jobs. These checks validate the declared compatibility range for this beta; they are not evidence of a published release or production certification.
 
 The source repository is [jPerpetuo/moodle-mod_kanbanlearning](https://github.com/jPerpetuo/moodle-mod_kanbanlearning). Use no predecessor repository as a substitute.
 
