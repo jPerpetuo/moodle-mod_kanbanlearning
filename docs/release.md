@@ -12,6 +12,16 @@ The final release checklist remains pending for the renamed variant. See [develo
 
 Rebuild AMD artifacts before packaging. Check that the ZIP contains `kanbanlearning/`, with component `mod_kanbanlearning`, and no obsolete generated modules. Confirm the dedicated repository and support links before publication.
 
+## GitHub release ZIP
+
+Publishing a GitHub release runs the [release workflow](../.github/workflows/moodle-release.yml) against the release commit. It attaches `kanbanlearning.zip` to that release. The package contains one top level `kanbanlearning/` folder, with tracked plugin files, compiled AMD modules, LICENSE and NOTICE. GitHub configuration, development tools and test fixtures are excluded.
+
+Use the attached `kanbanlearning.zip` for installation. To build the same installer for staging before publication, run this command from a checkout of the candidate commit.
+
+```sh
+git archive --format=zip --prefix=kanbanlearning/ --output=kanbanlearning.zip HEAD -- . ':(exclude).github' ':(exclude).gitignore' ':(exclude)tests' ':(exclude)tools'
+```
+
 ## Staging verification
 
 At a minimum, verify:

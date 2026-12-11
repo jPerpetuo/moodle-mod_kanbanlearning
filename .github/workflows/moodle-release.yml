@@ -2,11 +2,29 @@ name: Moodle Plugin Release
 
 on:
   release:
-    types: [ published ]
+    types: [published]
+
+permissions:
+  contents: write
 
 jobs:
-  call-moodle-release-workflow:
-    uses: bycs-lp/moodle-workflows/.github/workflows/moodle-release.yml@main
-    with:
-      plugin-name: 'mod_kanbanlearning'
-    secrets: inherit
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release commit
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Build the Moodle plugin ZIP
+        run: |
+          git archive --format=zip --prefix=kanbanlearning/ --output=kanbanlearning.zip HEAD -- . \
+            ':(exclude).github' ':(exclude).gitignore' ':(exclude)tests' ':(exclude)tools'
+          unzip -tq kanbanlearning.zip
+
+      - name: Attach the ZIP to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload --repo "$GITHUB_REPOSITORY" -- "$RELEASE_TAG" kanbanlearning.zip
