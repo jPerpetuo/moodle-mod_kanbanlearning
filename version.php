@@ -22,11 +22,12 @@
  * @author      Stefan Hanauska <stefan.hanauska@csg-in.de>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_kanbanlearning';
 $plugin->release = '0.4.1-beta';
-$plugin->version = 2026121100;
+$plugin->version = 2026121101;
 $plugin->requires = 2022112800;
 $plugin->supported = [401, 503];
 $plugin->maturity = MATURITY_BETA;

@@ -105,4 +105,41 @@ final class helper_test extends \advanced_testcase {
         // Test replacing elements in an empty sequence (should return an empty sequence).
         $this->assertEquals('', helper::sequence_replace('', [1 => 4]));
     }
+
+    /**
+     * Cached board records are returned as objects and legacy string values are refreshed.
+     *
+     * @covers ::get_cached_board
+     * @covers ::update_cached_board
+     * @return void
+     */
+    public function test_get_cached_board_refreshes_legacy_string_cache_value(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $activity = $this->getDataGenerator()->create_module('kanbanlearning', ['course' => $course->id]);
+        $record = (object)[
+            'sequence' => '',
+            'userid' => null,
+            'groupid' => null,
+            'template' => 0,
+            'kanbanlearning_instance' => $activity->id,
+            'options' => null,
+            'locked' => 0,
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ];
+        $boardid = $DB->insert_record('kanbanlearning_board', $record);
+        $cachedefinition = constants::MOD_KANBANLEARNING_TYPES[constants::MOD_KANBANLEARNING_BOARD];
+        $cachekey = helper::get_cache_key(constants::MOD_KANBANLEARNING_BOARD, $boardid);
+        $cache = \cache::make('mod_kanbanlearning', $cachedefinition);
+        $cache->set($cachekey, 'legacy-serialized-board-value');
+
+        $board = helper::get_cached_board($boardid);
+
+        $this->assertInstanceOf(\stdClass::class, $board);
+        $this->assertSame($boardid, (int)$board->id);
+        $this->assertInstanceOf(\stdClass::class, $cache->get($cachekey));
+    }
 }

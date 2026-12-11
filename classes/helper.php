@@ -353,10 +353,9 @@ class helper {
         $cachekey = self::get_cache_key(constants::MOD_KANBANLEARNING_BOARD, $id);
         $cache = \cache::make('mod_kanbanlearning', constants::MOD_KANBANLEARNING_TYPES[constants::MOD_KANBANLEARNING_BOARD]);
         $board = $cache->get($cachekey);
-        if (!$board) {
+        if (!($board instanceof stdClass)) {
+            // Refresh cache entries written by older versions as serialized strings.
             $board = self::update_cached_board($id);
-        } else {
-            $board = unserialize($board);
         }
         return $board;
     }
@@ -372,7 +371,7 @@ class helper {
         $cachekey = self::get_cache_key(constants::MOD_KANBANLEARNING_BOARD, $id);
         $cache = \cache::make('mod_kanbanlearning', constants::MOD_KANBANLEARNING_TYPES[constants::MOD_KANBANLEARNING_BOARD]);
         $board = $DB->get_record('kanbanlearning_board', ['id' => $id]);
-        $cache->set($cachekey, serialize($board));
+        $cache->set($cachekey, $board);
         return $board;
     }
 
