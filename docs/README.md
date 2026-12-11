@@ -12,6 +12,7 @@ This directory documents the source behaviour and maintenance model of Kanban fo
 | [Backup, restore, and import](backup-restore.md) | What is retained or intentionally omitted when user data is excluded. |
 | [Development and testing](development.md) | Local checks, automated tests, CI matrix, and code locations. |
 | [Release and operations](release.md) | Upgrade, rollback, manual verification, and release discipline. |
+| [0.4.1-beta release notes](releases/0.4.1-beta.md) | Current beta changes, compatibility status, and validation evidence. |
 | [Historical 0.4.0-beta notes](releases/0.4.0-beta.md) | Predecessor release notes, retained for provenance; not installation guidance for this component. |
 | [Portuguese string reference](pt_br_strings_map.md) | Language keys and values from the renamed component. |
 | [Screenshot capture guide](../screenshots/README.md) | Public screenshot scope and privacy requirements. |

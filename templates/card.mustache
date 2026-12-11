@@ -180,6 +180,7 @@ require(['core/ajax', 'core/notification'], function(Ajax, Notification) {
             renderTitle(displayvalue);
             card.dataset.titleLockValue = plainconfirmed;
             card.dataset.titleLockUntil = String(Date.now() + 2000);
+            card.__modkanbanlearningCardComponent?.syncTitleState(plainconfirmed);
             clearTitlePending(saveseq);
             issaving = false;
             return;
@@ -245,6 +246,7 @@ require(['core/ajax', 'core/notification'], function(Ajax, Notification) {
             const savedvalue = textarea.value.trim() === '' ? '{{#str}} newcard, mod_kanbanlearning {{/str}}' : textarea.value;
             const saveseq = markTitlePending(savedvalue);
             closeEditor(savedvalue, true);
+            card.__modkanbanlearningCardComponent?.syncTitleState(savedvalue);
             saveTitle(savedvalue, saveseq);
         };
         const cancel = function() {

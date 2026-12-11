@@ -543,9 +543,8 @@ export default class extends kanbanlearningComponent {
                     // Ignore stale title update while local title save is pending.
                     return;
                 }
-                delete cardelement.dataset.titleSavePending;
-                delete cardelement.dataset.titleSaveExpected;
-                delete cardelement.dataset.titleSaveSeq;
+                // Keep the pending marker until the inplace-editable save promise resolves.
+                // A matching optimistic update is not proof that the server has saved the title.
             }
             const lockuntilraw = cardelement.dataset.titleLockUntil || '0';
             const lockuntil = parseInt(lockuntilraw, 10) || 0;
@@ -957,12 +956,53 @@ export default class extends kanbanlearningComponent {
         if (!existing) {
             return;
         }
-        const merged = Object.assign({}, existing, fields);
+        if (fields.title !== undefined || fields.assignees !== undefined || fields.selfassigned !== undefined) {
+            this._markLocalCardUpdate();
+        }
+        // Inline title editing updates the DOM immediately, while its save request may still be pending.
+        // Keep that visible title in state so an unrelated optimistic update cannot render a stale value.
+        const titlelink = this.getElement(selectors.INPLACEEDITABLE, this.id)?.querySelector('a');
+        if (titlelink) {
+            const titletext = document.createElement('span');
+            titletext.textContent = titlelink.textContent;
+            fields = Object.assign({}, fields, {title: titletext.innerHTML});
+        }
         this.reactive.stateManager.processUpdates([{
             name: 'cards',
-            action: 'put',
-            fields: merged,
+            action: 'update',
+            fields: fields,
         }]);
+    }
+
+    /**
+     * Sync a locally saved title into reactive state and invalidate older polling responses.
+     * @param {string} title Plain-text card title.
+     */
+    syncTitleState(title) {
+        if (!this.reactive || !this.reactive.stateManager) {
+            return;
+        }
+        const titletext = document.createElement('span');
+        titletext.textContent = title;
+        this._markLocalCardUpdate();
+        this.reactive.stateManager.processUpdates([{
+            name: 'cards',
+            action: 'update',
+            fields: {
+                id: this.id,
+                title: titletext.innerHTML,
+            },
+        }]);
+    }
+
+    /**
+     * Record a local card change so an older live-update response can be ignored.
+     */
+    _markLocalCardUpdate() {
+        const statemanager = this.reactive?.stateManager;
+        if (statemanager) {
+            statemanager.localCardUpdateRevision = (statemanager.localCardUpdateRevision || 0) + 1;
+        }
     }
 
     /**

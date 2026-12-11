@@ -663,4 +663,166 @@ class behat_mod_kanbanlearning extends behat_base {
             );
         }
     }
+
+    /**
+     * Start a live update request for the new card and hold its stale title response until released.
+     *
+     * @When /^I start a delayed stale live update for the new Kanban card$/
+     */
+    public function start_delayed_stale_live_update_for_new_kanban_card(): void {
+        if (!$this->running_javascript()) {
+            throw new \Behat\Mink\Exception\DriverException(
+                'Delaying a Kanban live update requires JavaScript.',
+                $this->getSession()
+            );
+        }
+
+        $selector = '.mod_kanbanlearning_column_container > .mod_kanbanlearning_column:nth-child(2) ' .
+            '.mod_kanbanlearning_card:nth-child(2)';
+        $selectorjson = json_encode($selector, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+        $staletitle = json_encode(get_string('newcard', 'mod_kanbanlearning'), JSON_HEX_TAG | JSON_HEX_APOS |
+            JSON_HEX_QUOT | JSON_HEX_AMP);
+        $this->execute_script(
+            '(function() {' .
+            'var card = document.querySelector(' . $selectorjson . ');' .
+            'if (!card || !card.__modkanbanlearningCardComponent || !card.__modkanbanlearningCardComponent.reactive) {' .
+            'throw new Error("The new Kanban card component is not ready.");' .
+            '}' .
+            'window.__modKanbanStalePoll = {ready: false, finished: false, failed: "", release: null, restore: null};' .
+            'require(["core/ajax"], function(Ajax) {' .
+            'var originalCall = Ajax.call;' .
+            'window.__modKanbanStalePoll.restore = function() { Ajax.call = originalCall; };' .
+            'Ajax.call = function(requests) {' .
+            'if (Array.isArray(requests) && requests.some(function(request) {' .
+            'return request.methodname === "mod_kanbanlearning_get_kanbanlearning_content_update";' .
+            '})) {' .
+            'Ajax.call = originalCall;' .
+            'return [new Promise(function(resolve) {' .
+            'window.__modKanbanStalePoll.release = function() {' .
+            'resolve({update: JSON.stringify([{name: "cards", action: "put", fields: {' .
+            'id: Number(card.dataset.id), title: ' . $staletitle .
+            '}}])});' .
+            '};' .
+            '})];' .
+            '}' .
+            'return originalCall.apply(this, arguments);' .
+            '};' .
+            'Promise.resolve(card.__modkanbanlearningCardComponent.reactive.dispatch("getUpdates"))' .
+            '.then(function() { window.__modKanbanStalePoll.finished = true; })' .
+            '.catch(function(error) { window.__modKanbanStalePoll.failed = String(error); });' .
+            'window.__modKanbanStalePoll.ready = true;' .
+            '});' .
+            '})();'
+        );
+
+        $deadline = microtime(true) + 10;
+        do {
+            $ready = $this->getSession()->evaluateScript(
+                'Boolean(window.__modKanbanStalePoll && window.__modKanbanStalePoll.ready && ' .
+                'window.__modKanbanStalePoll.release)'
+            );
+            if ($ready) {
+                return;
+            }
+            usleep(100000);
+        } while (microtime(true) < $deadline);
+
+        throw new \Behat\Mink\Exception\ExpectationException(
+            'The delayed Kanban live update was not started.',
+            $this->getSession()->getDriver()
+        );
+    }
+
+    /**
+     * Observe the visible title after it has been edited and committed.
+     *
+     * @When /^I observe the Kanban card title "([^\"]*)" for transient changes$/
+     * @param string $expectedtitle Expected visible title.
+     */
+    public function observe_kanban_card_title_for_transient_changes(string $expectedtitle): void {
+        $expectedjson = json_encode($expectedtitle, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+        $this->execute_script(
+            '(function() {' .
+            'var expected = ' . $expectedjson . ';' .
+            'var card = Array.from(document.querySelectorAll(".mod_kanbanlearning_card")).find(function(item) {' .
+            'var title = item.querySelector(".mod_kanbanlearning_card_title .inplaceeditable a");' .
+            'return title && title.textContent.trim() === expected;' .
+            '});' .
+            'if (!card) { throw new Error("The edited Kanban card title was not found."); }' .
+            'var title = card.querySelector(".mod_kanbanlearning_card_title .inplaceeditable");' .
+            'var values = [title.textContent.trim()];' .
+            'var observer = new MutationObserver(function() {' .
+            'var value = title.textContent.trim();' .
+            'if (value) { values.push(value); }' .
+            '});' .
+            'observer.observe(title, {childList: true, subtree: true, characterData: true});' .
+            'window.__modKanbanTitleObservation = {title: title, values: values, observer: observer};' .
+            '})();'
+        );
+    }
+
+    /**
+     * Release the stale live update and assert that it did not replace the edited title.
+     *
+     * @Then /^the Kanban card title "([^\"]*)" remains unchanged after the stale poll response$/
+     * @param string $expectedtitle Expected visible title.
+     */
+    public function kanban_card_title_remains_unchanged_after_stale_poll_response(string $expectedtitle): void {
+        $this->execute_script(
+            'if (!window.__modKanbanStalePoll || !window.__modKanbanStalePoll.release) {' .
+            'throw new Error("The delayed Kanban poll response is not ready.");' .
+            '}' .
+            'window.__modKanbanStalePoll.release();'
+        );
+
+        $deadline = microtime(true) + 10;
+        $pollstate = null;
+        do {
+            $pollstate = $this->getSession()->evaluateScript(
+                'window.__modKanbanStalePoll ? JSON.stringify({' .
+                'finished: window.__modKanbanStalePoll.finished,' .
+                'failed: window.__modKanbanStalePoll.failed' .
+                '}) : ""'
+            );
+            $data = is_string($pollstate) ? json_decode($pollstate, true) : null;
+            if (is_array($data) && !empty($data['finished'])) {
+                break;
+            }
+            usleep(100000);
+        } while (microtime(true) < $deadline);
+
+        $expectedjson = json_encode($expectedtitle, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+        $observation = $this->getSession()->evaluateScript(
+            '(function() {' .
+            'var observation = window.__modKanbanTitleObservation;' .
+            'if (!observation) { return ""; }' .
+            'observation.observer.disconnect();' .
+            'return JSON.stringify({' .
+            'current: observation.title.textContent.trim(),' .
+            'values: observation.values' .
+            '});' .
+            '})()'
+        );
+        $observed = is_string($observation) ? json_decode($observation, true) : null;
+        $validvalues = is_array($observed['values'] ?? null) && !empty($observed['values']) &&
+            count(array_unique($observed['values'])) === 1 && $observed['values'][0] === $expectedtitle;
+
+        $this->execute_script(
+            'if (window.__modKanbanStalePoll && window.__modKanbanStalePoll.restore) {' .
+            'window.__modKanbanStalePoll.restore();' .
+            '}' .
+            'delete window.__modKanbanStalePoll;' .
+            'delete window.__modKanbanTitleObservation;'
+        );
+
+        if (
+            !is_array($data) || empty($data['finished']) || !empty($data['failed']) ||
+            !is_array($observed) || ($observed['current'] ?? '') !== $expectedtitle || !$validvalues
+        ) {
+            throw new \Behat\Mink\Exception\ExpectationException(
+                'The stale live update changed the edited Kanban card title.',
+                $this->getSession()->getDriver()
+            );
+        }
+    }
 }

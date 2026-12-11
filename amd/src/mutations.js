@@ -231,6 +231,7 @@ export default class {
      */
     async getUpdates(stateManager) {
         const state = stateManager.state;
+        const localcardupdaterevision = stateManager.localCardUpdateRevision || 0;
         if (state.board === undefined) {
             stateManager.setReadOnly(false);
             stateManager.eventsToPublish.push({
@@ -263,6 +264,11 @@ export default class {
                 return;
             }
 
+            // A local title/assignment change happened while this request was in flight.
+            // Keep the current state and let the next poll fetch an up-to-date snapshot.
+            if (localcardupdaterevision !== (stateManager.localCardUpdateRevision || 0)) {
+                return;
+            }
             this.processUpdates(stateManager, result);
         }
     }

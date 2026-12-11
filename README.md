@@ -8,9 +8,9 @@ It is designed for installation alongside `mod_kanban`, using a separate plugin 
 
 ## Development status and declared compatibility
 
-The previous `mod_kanbanccead` identity passed static validation, a manual clean-installation and coexistence check in a Moodle 5.2 test environment, and its complete [Moodle Plugin CI matrix](https://github.com/jPerpetuo/moodle-mod_kanbanccead/actions/workflows/moodle-ci.yml). This `mod_kanbanlearning` identity is being validated separately. The plugin remains beta; manual homologation is required before describing it as stable or ready for production. Automated CI coverage does not replace that homologation.
+The `mod_kanbanlearning` identity has passed the complete manual homologation checklist in a Moodle 5.3 test environment. The current source revision still needs its complete [Moodle Plugin CI matrix](.github/workflows/moodle-ci.yml) run before the declared compatibility range is confirmed for this revision. The plugin remains beta; passing one Moodle version does not certify the full declared range or make it ready for production.
 
-[version.php](version.php) retains the inherited `0.4.0-beta` label and declares Moodle 4.1 through 5.3. The Moodle 5.3 support claim is contingent on the explicit `MOODLE_503_STABLE` jobs passing in the complete CI matrix. These declarations describe the supported range of this beta source revision; they are not evidence of a published release or production certification.
+[version.php](version.php) declares release `0.4.1-beta` and Moodle 4.1 through 5.3. The Moodle 5.3 manual checklist passed; the explicit `MOODLE_503_STABLE` jobs and the rest of the CI matrix remain to be run for this source revision. These declarations describe the intended supported range of this beta; they are not evidence of a published release or production certification.
 
 The source repository is [jPerpetuo/moodle-mod_kanbanlearning](https://github.com/jPerpetuo/moodle-mod_kanbanlearning). Use no predecessor repository as a substitute.
 
@@ -31,7 +31,7 @@ See [Configuration and board flows](docs/flows.md) for the functional reference.
 
 ## Installation
 
-The procedures below describe the intended installation layout. They have not yet been validated for this renamed variant. Use them only after a tested package or source revision is available.
+The SFTP installation and upgrade flow has been validated in a Moodle 5.3 test environment. ZIP installation, Git installation, and other Moodle versions still require their corresponding validation before a release.
 
 ### Install from a ZIP file
 
